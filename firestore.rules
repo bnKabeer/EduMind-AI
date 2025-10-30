@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read/write their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Quiz results are user-specific
+    match /quiz-results/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Study progress tracking
+    match /progress/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Public quiz questions (read-only for students)
+    match /quiz-questions/{document=**} {
+      allow read: if request.auth != null;
+    }
+    
+    // Learning resources (public read)
+    match /resources/{document=**} {
+      allow read: if request.auth != null;
+    }
+  }
+}
